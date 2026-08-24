@@ -43,8 +43,14 @@ jobs:
       - name: Build application
         run: npm run build
 
+      - name: Prepare self-contained deployment package
+        run: |
+          cp package.json package-lock.json dist/
+          cd dist
+          npm ci --omit=dev
+
       - name: Create deployment package
-        run: zip -r deploy.zip package.json package-lock.json dist
+        run: zip -r deploy.zip dist
 
       - name: Azure login with OIDC
         uses: azure/login@v2

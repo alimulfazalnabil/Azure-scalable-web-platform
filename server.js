@@ -14,15 +14,11 @@ function requestHandler(request, response) {
   }
 
   if (request.url === "/") {
-    response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    response.end(
-      JSON.stringify({
-        application: "azure-scalable-web-platform",
-        environment: process.env.NODE_ENV || "development",
-        message: "Azure scalable web platform is running"
-      })
-    );
-    return;
+    return sendJson(response, 200, {
+      application: "azure-scalable-web-platform",
+      environment: process.env.NODE_ENV || "development",
+      message: "Azure scalable web platform is running"
+    });
   }
 
   sendJson(response, 404, { error: "Not Found" });

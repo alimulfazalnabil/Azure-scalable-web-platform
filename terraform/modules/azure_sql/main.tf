@@ -6,7 +6,7 @@ resource "azurerm_mssql_server" "this" {
   administrator_login           = var.administrator_login
   administrator_login_password  = var.administrator_password
   minimum_tls_version           = "1.2"
-  public_network_access_enabled = true
+  public_network_access_enabled = var.public_network_access_enabled
   tags                          = var.tags
 }
 
@@ -18,7 +18,7 @@ resource "azurerm_mssql_database" "this" {
   tags      = var.tags
 
   short_term_retention_policy {
-    retention_days = 7
+    retention_days = var.backup_retention_days
   }
 }
 

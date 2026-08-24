@@ -30,6 +30,12 @@ variable "account_replication_type" {
   default     = "ZRS"
 }
 
+variable "public_network_access_enabled" {
+  description = "Whether the storage account allows public network access. Prefer false when private endpoints are in place."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Tags applied to storage resources."
   type        = map(string)

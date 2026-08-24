@@ -21,6 +21,7 @@ variable "location" {
 variable "administrator_login" {
   description = "Administrator login name for the SQL server."
   type        = string
+  sensitive   = true
 }
 
 variable "administrator_password" {
@@ -33,6 +34,12 @@ variable "database_sku_name" {
   description = "SKU name for the SQL database."
   type        = string
   default     = "S0"
+}
+
+variable "backup_retention_days" {
+  description = "Short-term backup retention days for the SQL database."
+  type        = number
+  default     = 7
 }
 
 variable "collation" {
@@ -53,7 +60,13 @@ variable "allowed_firewall_rules" {
 variable "allow_azure_services" {
   description = "Whether to allow trusted Azure services to access the SQL server."
   type        = bool
-  default     = true
+  default     = false
+}
+
+variable "public_network_access_enabled" {
+  description = "Whether the SQL server allows public network access. Prefer false when using private connectivity."
+  type        = bool
+  default     = false
 }
 
 variable "tags" {

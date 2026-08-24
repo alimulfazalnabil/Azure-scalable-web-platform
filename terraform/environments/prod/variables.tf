@@ -14,9 +14,16 @@ variable "environment" {
   default     = "prod"
 }
 
+variable "workload_name" {
+  description = "Logical workload name applied in resource tags."
+  type        = string
+  default     = "business-web-platform"
+}
+
 variable "sql_administrator_login" {
   description = "Administrator login for the Azure SQL logical server."
   type        = string
+  sensitive   = true
 }
 
 variable "sql_administrator_password" {
@@ -32,6 +39,18 @@ variable "sql_firewall_rules" {
     end_ip_address   = string
   }))
   default = {}
+}
+
+variable "sql_public_network_access_enabled" {
+  description = "Whether Azure SQL uses public network access. Set to false when private endpoints or VNet integration are used."
+  type        = bool
+  default     = false
+}
+
+variable "sql_backup_retention_days" {
+  description = "Short-term Azure SQL backup retention in days."
+  type        = number
+  default     = 7
 }
 
 variable "app_service_sku" {

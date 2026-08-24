@@ -35,7 +35,6 @@ resource "azurerm_linux_web_app" "this" {
 
   app_settings = merge(
     {
-      WEBSITE_RUN_FROM_PACKAGE            = "1"
       WEBSITE_HEALTHCHECK_MAXPINGFAILURES = "10"
       WEBSITES_PORT                       = "8080"
     },

@@ -73,6 +73,7 @@ test/server.test.js
    - `AZURE_WEBAPP_RESOURCE_GROUP`
    - `AZURE_WEBAPP_NAME`
 5. Terraform `>= 1.6.0` and Node.js `>= 20` for local validation.
+6. A secure source for the SQL administrator password, such as `TF_VAR_sql_administrator_password`, GitHub Actions secrets, or Azure Key Vault.
 
 ## Deployment Workflows
 
@@ -98,6 +99,8 @@ test/server.test.js
 5. Azure login using OIDC
 6. Direct deployment to Azure App Service with `az webapp deploy`
 
+The application workflow copies `package.json` and `package-lock.json` into `dist/`, installs production dependencies there, and deploys a self-contained ZIP so the App Service runtime can execute `dist/server.js` without additional package restore steps.
+
 ## Local Validation
 
 ```bash
@@ -112,5 +115,8 @@ terraform validate
 ## Notes
 
 - `terraform/environments/prod/terraform.tfvars` contains **sample values only**. Replace them before real deployment.
+- Omit `sql_administrator_login` and `sql_administrator_password` from source-controlled tfvars files and inject them securely at deployment time.
+- `sql_public_network_access_enabled` defaults to `false` for a secure-by-default posture. Enable it only if you are intentionally using firewall-restricted public access to Azure SQL.
+- The storage module also supports disabling public network access when you introduce private endpoints or service endpoints for blob access.
 - The Node.js sample app exposes `/` and `/health`, which aligns with the App Service health probe and Front Door origin health checks.
 - The Azure SQL administrator password should be supplied through secure secret management in real environments instead of committing real credentials.
