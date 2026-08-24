@@ -1,0 +1,8 @@
+node_modules/
+dist/
+deploy.zip
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log

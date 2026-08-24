@@ -1,0 +1,69 @@
+name: App Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/app-deploy.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "server.js"
+      - "test/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build application
+        run: npm run build
+
+      - name: Prepare self-contained deployment package
+        run: |
+          cp package.json package-lock.json dist/
+          cd dist
+          npm ci --omit=dev
+
+      - name: Create deployment package
+        run: zip -r deploy.zip dist
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy package to Azure App Service
+        run: |
+          az webapp deploy \
+            --resource-group "${{ secrets.AZURE_WEBAPP_RESOURCE_GROUP }}" \
+            --name "${{ secrets.AZURE_WEBAPP_NAME }}" \
+            --src-path deploy.zip \
+            --type zip \
+            --clean true
